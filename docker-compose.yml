@@ -1,0 +1,60 @@
+services:
+  app:
+    build:
+      context: ./app
+    container_name: xff-app
+    networks:
+      xff_network:
+        ipv4_address: 172.30.0.20
+
+  nginx1:
+    image: nginx:1.27-alpine
+    container_name: xff-nginx1
+    depends_on:
+      - app
+      - nginx2
+      - nginx3
+    ports:
+      - "8081:80"
+    volumes:
+      - ./nginx/nginx1.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/common:/etc/nginx/common:ro
+    networks:
+      xff_network:
+        ipv4_address: 172.30.0.11
+
+  nginx2:
+    image: nginx:1.27-alpine
+    container_name: xff-nginx2
+    depends_on:
+      - app
+      - nginx3
+    ports:
+      - "8082:80"
+    volumes:
+      - ./nginx/nginx2.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/common:/etc/nginx/common:ro
+    networks:
+      xff_network:
+        ipv4_address: 172.30.0.12
+
+  nginx3:
+    image: nginx:1.27-alpine
+    container_name: xff-nginx3
+    depends_on:
+      - app
+    ports:
+      - "8083:80"
+    volumes:
+      - ./nginx/nginx3.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/common:/etc/nginx/common:ro
+    networks:
+      xff_network:
+        ipv4_address: 172.30.0.13
+
+networks:
+  xff_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
